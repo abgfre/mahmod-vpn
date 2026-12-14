@@ -49,10 +49,11 @@ jobs:
         run: |
           find wireguard mahmod-repo -name "strings.xml" -exec sed -i "s/WireGuard β/Mahmod VPN/g; s/WireGuard/Mahmod VPN/g" {} + 2>/dev/null || true
 
+
       - name: Set custom app icon
         run: |
           if [ -f mahmod-repo/logo.png ]; then
-            find wireguard -type f \( -name "ic_launcher*.png" -o -name "ic_launcher*.webp" \) -exec cp mahmod-repo/logo.png {} +
+            find wireguard -type f \( -name "ic_launcher*.png" -o -name "ic_launcher*.webp" \) | while read -r icon; do cp mahmod-repo/logo.png "$icon"; done
           fi
 
       - name: Build Debug APK
