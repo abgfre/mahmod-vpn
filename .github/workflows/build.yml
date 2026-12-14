@@ -1,21 +1,57 @@
-name: Build WireGuard APK with Custom Icon
-on: [push, workflow_dispatch]
+name: Build Mahmod VPN APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Verify custom icon
-        run: ls -lh assets/icon.png
+      - name: Checkout Mahmod VPN repo
+        uses: actions/checkout@v4
+        with:
+          path: mahmod-repo
+
+      - name: Checkout WireGuard Android
+        uses: actions/checkout@v4
+        with:
+          repository: WireGuard/wireguard-android
+          path: wireguard
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
-          distribution: 'temurin'
-      - name: Prepare Android icon folder
-        run: mkdir -p app/src/main/res/mipmap-xxxhdpi && cp assets/icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png && ls -lh app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-      - name: Upload icon asset artifact
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Apply custom icon
+        run: |
+          python3 - << 'PY'
+          from PIL import Image
+          import os
+
+          src = "mahmod-repo/assets/icon.png"
+          img = Image.open(src).convert("RGBA")
+          for folder, px in [("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)]:
+              d = os.path.join("wireguard/ui/src/main/res", folder)
+              if os.path.isdir(d):
+                  img.resize((px, px), Image.Resampling.LANCZOS).save(os.path.join(d, "ic_launcher.png"), "PNG")
+          PY
+
+      - name: Build Debug APK
+        working-directory: wireguard
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: custom-icon-check
-          path: assets/icon.png
+          name: mahmod-vpn-apk
+          path: wireguard/ui/build/outputs/apk/debug/*.apk
