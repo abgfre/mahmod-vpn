@@ -60,18 +60,25 @@ jobs:
 
       - name: Set custom app icon
         run: |
-          if [ -f mahmod-repo/logo.png ]; then
-            for dir in wireguard/*/src/main/res/mipmap*; do
-              [ -d "$dir" ] || continue
+          LOGO=""
+          for cand in logo.png "$GITHUB_WORKSPACE/logo.png" mahmod-repo/logo.png wireguard/logo.png; do
+            [ -f "$cand" ] && LOGO="$cand" && break
+          done
+          [ -z "$LOGO" ] && LOGO="$(find . "$GITHUB_WORKSPACE" -maxdepth 5 -name 'logo.png' 2>/dev/null | head -n 1)"
+          echo "Using logo: $LOGO"
+          if [ -n "$LOGO" ] && [ -f "$LOGO" ]; then
+            find . "$GITHUB_WORKSPACE" -type d -path '*/res/mipmap*' 2>/dev/null | while read -r dir; do
               case "$dir" in
                 *mipmap-anydpi*) continue ;;
               esac
-              rm -f "$dir"/ic_launcher* 2>/dev/null || true
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher.png"
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher_round.png"
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher_foreground.png"
+              for img in "$dir"/ic_launcher*; do
+                [ -e "$img" ] || continue
+                rm -f "$img"
+              done
+              cp -f "$LOGO" "$dir/ic_launcher.png"
+              cp -f "$LOGO" "$dir/ic_launcher_round.png"
             done
-            for f in wireguard/*/src/main/res/mipmap-anydpi*/*.xml; do
+            find . "$GITHUB_WORKSPACE" -path '*/res/mipmap-anydpi*/*.xml' 2>/dev/null | while read -r f; do
               [ -f "$f" ] && printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_launcher"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>' > "$f"
             done
           fi
