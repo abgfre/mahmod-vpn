@@ -61,8 +61,20 @@ jobs:
       - name: Set custom app icon
         run: |
           if [ -f mahmod-repo/logo.png ]; then
-            find wireguard -path '*/res/mipmap*' -type f \( -name 'ic_launcher*.png' -o -name 'ic_launcher*.webp' \) -exec cp -f mahmod-repo/logo.png {} \;
-            for f in wireguard/*/src/main/res/mipmap-anydpi-v26/*.xml; do
+            for dir in wireguard/*/src/main/res/mipmap*; do
+              [ -d "$dir" ] || continue
+              case "$dir" in
+                *mipmap-anydpi*) continue ;;
+              esac
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher.png" 2>/dev/null || true
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher_round.png" 2>/dev/null || true
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher_background.png" 2>/dev/null || true
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher.webp" 2>/dev/null || true
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher_round.webp" 2>/dev/null || true
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher_foreground.webp" 2>/dev/null || true
+            done
+            for f in wireguard/*/src/main/res/mipmap-anydpi*/*.xml; do
               [ -f "$f" ] && printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_launcher"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>' > "$f"
             done
           fi
