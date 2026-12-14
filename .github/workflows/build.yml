@@ -62,11 +62,10 @@ jobs:
         run: |
           if [ -f mahmod-repo/logo.png ]; then
             find wireguard -path '*/res/mipmap*' -type f \( -name 'ic_launcher*.png' -o -name 'ic_launcher*.webp' \) -exec cp -f mahmod-repo/logo.png {} \;
-          fi
-' '<?xml version="1.0" encoding="utf-8"?>' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' '  <background android:drawable="@mipmap/ic_launcher"/>' '  <foreground android:drawable="@mipmap/ic_launcher"/>' '</adaptive-icon>' > "$f"
+            for f in wireguard/*/src/main/res/mipmap-anydpi-v26/*.xml; do
+              [ -f "$f" ] && printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_launcher"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>' > "$f"
             done
           fi
-
       - name: Build Debug APK
         working-directory: wireguard
         run: |
