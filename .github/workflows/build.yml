@@ -66,13 +66,10 @@ jobs:
               case "$dir" in
                 *mipmap-anydpi*) continue ;;
               esac
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher.png" 2>/dev/null || true
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher_round.png" 2>/dev/null || true
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher_background.png" 2>/dev/null || true
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher.webp" 2>/dev/null || true
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher_round.webp" 2>/dev/null || true
-              cp -f mahmod-repo/logo.png "$dir/ic_launcher_foreground.webp" 2>/dev/null || true
+              rm -f "$dir"/ic_launcher* 2>/dev/null || true
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher.png"
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher_round.png"
+              cp -f mahmod-repo/logo.png "$dir/ic_launcher_foreground.png"
             done
             for f in wireguard/*/src/main/res/mipmap-anydpi*/*.xml; do
               [ -f "$f" ] && printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_launcher"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>' > "$f"
