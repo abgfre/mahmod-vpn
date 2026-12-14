@@ -115,6 +115,30 @@ jobs:
           chmod +x ./gradlew
           ./gradlew :ui:assembleDebug --stacktrace --no-daemon
 
+      - name: Set unique applicationId
+        run: |
+          python3 - << 'APPIDEOF'
+          import os
+
+          ws = os.environ.get("GITHUB_WORKSPACE", ".")
+          for root, _, files in os.walk(ws):
+              norm = root.replace("\\", "/")
+              if "/.git" in norm:
+                  continue
+              for fn in files:
+                  if fn.endswith((".gradle", ".kts", ".xml")):
+                      fp = os.path.join(root, fn)
+                      try:
+                          data = open(fp, encoding="utf-8").read()
+                      except Exception:
+                          continue
+                      if "com.wireguard.android" in data:
+                          open(fp, "w", encoding="utf-8").write(
+                              data.replace("com.wireguard.android", "com.mahmod.vpn.debug")
+                          )
+                          print("Updated AppId in:", fp)
+          APPIDEOF
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
