@@ -58,6 +58,7 @@ jobs:
 
 
 
+
       - name: Set custom app icon
         run: |
           if [ -f mahmod-repo/logo.png ]; then
