@@ -60,13 +60,13 @@ jobs:
       - name: Set custom app icon
         run: |
           if [ -f mahmod-repo/logo.png ]; then
-            find wireguard -path '*/res/mipmap*' -type f -name '*.png' -exec cp -f mahmod-repo/logo.png {} \;
-            find wireguard -path '*/res/mipmap*' -type f -name '*.webp' -exec cp -f mahmod-repo/logo.png {} \;
+            find wireguard -path '*/res/mipmap*' -type f \( -name '*.png' -o -name '*.webp' \) -exec cp -f mahmod-repo/logo.png {} \;
             for xml in wireguard/*/src/main/res/mipmap-anydpi-v26/*.xml; do
-              [ -f "$xml" ] && printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><foreground android:drawable="@mipmap/ic_launcher_foreground"/><background android:drawable="@mipmap/ic_launcher_background"/></adaptive-icon>' > "$xml"
+              if [ -f "$xml" ]; then
+                printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><foreground android:drawable="@mipmap/ic_launcher_foreground"/><background android:drawable="@mipmap/ic_launcher_background"/></adaptive-icon>' > "$xml"
+              fi
             done
-            find wireguard -path '*/res/mipmap*' -type f -name '*foreground*.png' -exec cp -f mahmod-repo/logo.png {} \;
-            find wireguard -path '*/res/mipmap*' -type f -name '*background*.png' -exec cp -f mahmod-repo/logo.png {} \;
+          fi
       - name: Build Debug APK
         working-directory: wireguard
         run: |
