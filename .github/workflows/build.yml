@@ -75,7 +75,6 @@ jobs:
             done
             find "$GITHUB_WORKSPACE" -path '*/res/mipmap-anydpi*/*.xml' 2>/dev/null | while IFS= read -r f; do
               [ -f "$f" ] && printf '%s
-' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_launcher"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>' > "$f"
             done
           fi
 
@@ -90,4 +89,3 @@ jobs:
         with:
           name: mahmod-vpn-apk
           path: wireguard/ui/build/outputs/apk/debug/*.apk
-# trigger build
