@@ -46,23 +46,10 @@ jobs:
           '
 
       - name: Set custom app name to Mahmod VPN
-    run: |
-      cat << 'PYEOF' > /tmp/rename_app.py
-      import glob, os
-      for base in ["wireguard", "mahmod-repo"]:
-          if not os.path.isdir(base):
-              continue
-          for p in glob.glob(os.path.join(base, "**/strings.xml"), recursive=True):
-              with open(p, "r", encoding="utf-8") as f:
-                  s = f.read()
-              if "WireGuard" in s or "app_name" in s:
-                  s = s.replace("WireGuard β", "Mahmod VPN").replace("WireGuard", "Mahmod VPN")
-                  with open(p, "w", encoding="utf-8") as f:
-                      f.write(s)
-      PYEOF
-      python3 /tmp/rename_app.py
+        run: |
+          find wireguard mahmod-repo -name "strings.xml" -exec sed -i "s/WireGuard β/Mahmod VPN/g; s/WireGuard/Mahmod VPN/g" {} + 2>/dev/null || true
 
-  - name: Build Debug APK
+      - name: Build Debug APK
         working-directory: wireguard
         run: |
           chmod +x ./gradlew
