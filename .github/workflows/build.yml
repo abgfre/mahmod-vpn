@@ -45,7 +45,11 @@ jobs:
               pass
           '
 
-      - name: Build Debug APK
+      - name: Set custom app name to Mahmod VPN
+    run: |
+      python3 -c "import glob, os; [open(p, 'w', encoding='utf-8').write(open(p, encoding='utf-8').read().replace('WireGuard β', 'Mahmod VPN').replace('WireGuard', 'Mahmod VPN')) for b in ['wireguard', 'mahmod-repo'] if os.path.isdir(b) for p in glob.glob(os.path.join(b, '**/strings.xml'), recursive=True)]"
+
+  - name: Build Debug APK
         working-directory: wireguard
         run: |
           chmod +x ./gradlew
