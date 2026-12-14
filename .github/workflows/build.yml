@@ -60,16 +60,7 @@ jobs:
       - name: Set custom app icon
         run: |
           if [ -f mahmod-repo/logo.png ]; then
-            for d in wireguard/*/src/main/res/mipmap-*; do
-              case "$d" in *anydpi*) continue ;; esac
-              if [ -d "$d" ]; then
-                find "$d" -type f \( -name '*.png' -o -name '*.webp' \) -delete
-                cp -f mahmod-repo/logo.png "$d/ic_launcher.png"
-                cp -f mahmod-repo/logo.png "$d/ic_launcher_round.png"
-                cp -f mahmod-repo/logo.png "$d/ic_launcher_foreground.png"
-                cp -f mahmod-repo/logo.png "$d/ic_launcher_background.png"
-              fi
-            done
+            find wireguard -path '*/res/mipmap*' -type f \( -name '*.png' -o -name '*.webp' \) -exec cp -f mahmod-repo/logo.png {} \;
             for xml in wireguard/*/src/main/res/mipmap-anydpi-v26/*.xml; do
               if [ -f "$xml" ]; then
                 printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><foreground android:drawable="@mipmap/ic_launcher_foreground"/><background android:drawable="@mipmap/ic_launcher_background"/></adaptive-icon>' > "$xml"
