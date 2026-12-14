@@ -60,23 +60,36 @@ jobs:
 
       - name: Set custom app icon
         run: |
-          LOGO=""
-          for c in logo.png "$GITHUB_WORKSPACE/logo.png" mahmod-repo/logo.png wireguard/logo.png; do
-            [ -f "$c" ] && LOGO="$c" && break
-          done
-          [ -z "$LOGO" ] && LOGO="$(find "$GITHUB_WORKSPACE" -maxdepth 5 -name logo.png 2>/dev/null | head -n 1)"
-          echo "Using logo: $LOGO"
-          if [ -n "$LOGO" ] && [ -f "$LOGO" ]; then
-            find "$GITHUB_WORKSPACE" -type d -path '*/res/mipmap*' 2>/dev/null | while IFS= read -r d; do
-              case "$d" in *mipmap-anydpi*) continue ;; esac
-              echo "Dir: $d"
-              rm -f "$d"/ic_launcher*
-              cp -f "$LOGO" "$d/ic_launcher.png" "$d/ic_launcher_round.png" "$d/ic_launcher_foreground.png"
-            done
-            find "$GITHUB_WORKSPACE" -path '*/res/mipmap-anydpi*/*.xml' 2>/dev/null | while IFS= read -r f; do
-              [ -f "$f" ] && printf '%s
-            done
-          fi
+          python3 - << 'PY'
+import os, shutil
+ws = os.environ.get("GITHUB_WORKSPACE", ".")
+logo = None
+for c in ["logo.png", os.path.join(ws, "logo.png"), "mahmod-repo/logo.png", "wireguard/logo.png"]:
+    if os.path.isfile(c):
+        logo = c; break
+if not logo:
+    for root, _, files in os.walk(ws):
+        if "logo.png" in files:
+            logo = os.path.join(root, "logo.png"); break
+print("Using logo:", logo)
+if logo and os.path.isfile(logo):
+    xml = "<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\"><background android:drawable=\"@mipmap/ic_launcher\"/><foreground android:drawable=\"@mipmap/ic_launcher_foreground\"/></adaptive-icon>\n"
+    for root, dirs, files in os.walk(ws):
+        norm = root.replace("\\", "/")
+        if "/res/mipmap" in norm and "mipmap-anydpi" not in norm:
+            print("Dir:", root)
+            for fn in list(files):
+                if fn.startswith("ic_launcher"):
+                    try: os.remove(os.path.join(root, fn))
+                    except OSError: pass
+            for out_name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                shutil.copyfile(logo, os.path.join(root, out_name))
+        if "/res/mipmap-anydpi" in norm:
+            for fn in files:
+                if fn.endswith(".xml"):
+                    with open(os.path.join(root, fn), "w", encoding="utf-8") as fp:
+                        fp.write(xml)
+PY
 
       - name: Build Debug APK
         working-directory: wireguard
