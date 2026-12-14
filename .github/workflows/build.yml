@@ -1,0 +1,21 @@
+name: Build WireGuard APK with Custom Icon
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify custom icon
+        run: ls -lh assets/icon.png
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Prepare Android icon folder
+        run: mkdir -p app/src/main/res/mipmap-xxxhdpi && cp assets/icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png && ls -lh app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+      - name: Upload icon asset artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-icon-check
+          path: assets/icon.png
