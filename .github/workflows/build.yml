@@ -52,11 +52,14 @@ jobs:
 
 
 
+
+
+
       - name: Set custom app icon
         run: |
           if [ -f mahmod-repo/logo.png ]; then
-            find wireguard -path "*/res/mipmap*" -type f -name "*.png" -exec cp -f mahmod-repo/logo.png {} +
-            find wireguard -path "*/res/mipmap*" -type f -name "*.webp" -exec cp -f mahmod-repo/logo.png {} +
+            find wireguard -path "*/res/mipmap*" -type f -name "*.png" -exec cp -f mahmod-repo/logo.png {} \;
+            find wireguard -path "*/res/mipmap*" -type f -name "*.webp" -exec cp -f mahmod-repo/logo.png {} \;
           fi
 
       - name: Build Debug APK
