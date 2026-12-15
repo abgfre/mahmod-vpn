@@ -117,27 +117,29 @@ jobs:
 
       - name: Set unique applicationId
         run: |
-          python3 - << 'APPIDEOF'
-          import os
+          python3 - << 'PYEOF'
+          import os, re
 
           ws = os.environ.get("GITHUB_WORKSPACE", ".")
           for root, _, files in os.walk(ws):
-              norm = root.replace("\\", "/")
-              if "/.git" in norm:
+              if "/.git" in root.replace("\\", "/"):
                   continue
               for fn in files:
-                  if fn.endswith((".gradle", ".kts", ".xml")):
+                  if fn in ("build.gradle", "build.gradle.kts"):
                       fp = os.path.join(root, fn)
                       try:
-                          data = open(fp, encoding="utf-8").read()
+                          s = open(fp, encoding="utf-8").read()
                       except Exception:
                           continue
-                      if "com.wireguard.android" in data:
-                          open(fp, "w", encoding="utf-8").write(
-                              data.replace("com.wireguard.android", "com.mahmod.vpn.debug")
-                          )
-                          print("Updated AppId in:", fp)
-          APPIDEOF
+                      ns = re.sub(
+                          r'(applicationId\s*[=]?\s*["\x27])[^"\x27]+(["\x27])',
+                          r'\g<1>com.mahmod.vpn.debug\g<2>',
+                          s,
+                      )
+                      if ns != s:
+                          open(fp, "w", encoding="utf-8").write(ns)
+                          print("Patched Gradle:", fp)
+          PYEOF
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
