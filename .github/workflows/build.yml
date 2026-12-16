@@ -137,7 +137,7 @@ jobs:
                           continue
                       ns = re.sub(
                           r'(applicationId\s*[=]?\s*["\x27])[^"\x27]+(["\x27])',
-                          r'\g<1>com.mahmod.vpn.debug\g<2>',
+                          r'\g<1>com.abood.vbn\g<2>',
                           s,
                       )
                       if ns != s:
