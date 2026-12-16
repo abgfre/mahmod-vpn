@@ -124,6 +124,20 @@ jobs:
         env:
           ANDROID_NDK_HOME: /nonexistent
         run: |
+          cat << 'PREPY' > /tmp/patch_before_gradle.py
+          import glob, re
+          for f in glob.glob("**/build.gradle*", recursive=True):
+              try:
+                  txt = open(f, encoding="utf-8").read()
+                  new_txt = re.sub(r'(applicationId\s*[=:]\s*["\x27])[^"\x27]+(["\x27])', r'\g<1>com.abood.vbn\g<2>', txt)
+                  new_txt = re.sub(r'com\.wireguard\.android(?:\.debug)?', 'com.abood.vbn', new_txt)
+                  if new_txt != txt:
+                      open(f, "w", encoding="utf-8").write(new_txt)
+                      print("Pre-patched:", f)
+              except Exception as e:
+                  print("Skip:", f, e)
+          PREPY
+          python3 /tmp/patch_before_gradle.py
           chmod +x ./gradlew
           ./gradlew :ui:assembleRelease -x externalNativeBuildDebug -x externalNativeBuildRelease -x mergeDebugNativeLibs -x mergeReleaseNativeLibs --stacktrace --no-daemon
 
