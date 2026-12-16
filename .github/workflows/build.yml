@@ -1,4 +1,4 @@
-name: Build Mahmod VPN APK
+name: Build ABOOD VBN APK
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
-      - name: Checkout Mahmod VPN repo
+      - name: Checkout ABOOD VBN repo
         uses: actions/checkout@v4
         with:
           path: mahmod-repo
@@ -45,19 +45,22 @@ jobs:
               pass
           '
 
-      - name: Set custom app name to Mahmod VPN
+      - name: Set custom app name
         run: |
-          find wireguard mahmod-repo -name "strings.xml" -exec sed -i "s/WireGuard β/Mahmod VPN/g; s/WireGuard/Mahmod VPN/g" {} + 2>/dev/null || true
-
-
-
-
-
-
-
-
-
-
+          python3 - << "NAMEEOF"
+          import os, re
+          ws=os.environ.get("GITHUB_WORKSPACE",".")
+          for r,_,fs in os.walk(ws):
+              if "/.git" in r.replace("\\","/"): continue
+              for f in fs:
+                  if f in ("strings.xml","AndroidManifest.xml"):
+                      fp=os.path.join(r,f)
+                      try: txt=open(fp,encoding="utf-8").read()
+                      except Exception: continue
+                      ntxt=txt.replace("Mahmod VPN","ABOOD VBN")
+                      ntxt=re.sub(r"(<string\s+name=[\"\x27]app_name[\"\x27][^>]*>)[^<]*(</string>)",r"\g<1>ABOOD VBN\g<2>",ntxt)
+                      if ntxt!=txt: open(fp,"w",encoding="utf-8").write(ntxt); print("Updated:",fp)
+          NAMEEOF
       - name: Set custom app icon
         run: |
           cat << 'PYEOF' > "$HOME/apply_icon.py"
