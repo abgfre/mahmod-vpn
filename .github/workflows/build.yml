@@ -174,7 +174,7 @@ jobs:
           FINALEOF
       - name: Sign APK for HyperOS
         run: |
-          python3 -c 'import glob; [open(f,"w",encoding="utf-8").write(open(f,encoding="utf-8").read().replace("com.wireguard.android.debug","com.abood.vbn").replace("com.wireguard.android","com.abood.vbn").replace(".debug","")) for f in glob.glob("**/build.gradle*",recursive=True)]'
+          python3 -c 'import glob, re; files = glob.glob("**/build.gradle*", recursive=True); [open(f, "w", encoding="utf-8").write(re.sub(r"com\.wireguard\.android(\.debug)?", "com.abood.vbn", re.sub(r"(applicationId\s*[=:]\s*[\"\'])[^\"\']+[\"\']", r"\1com.abood.vbn\2", open(f, encoding="utf-8").read()))) for f in files]'
           APK_PATH=$(find . -path "*/build/outputs/apk/*/*.apk" | head -n 1)
           cp "$APK_PATH" ./abood-vbn.apk
           APK_PATH=./abood-vbn.apk
