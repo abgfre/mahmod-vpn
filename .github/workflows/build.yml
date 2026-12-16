@@ -173,20 +173,8 @@ jobs:
                       if ns!=s: open(fp,"w",encoding="utf-8").write(ns); print("Renamed in:",fp)
           FINALEOF
       - name: Sign APK for HyperOS
-        env:
-          ANDROID_NDK_HOME: /nonexistent
         run: |
-          python3 -c 'import glob
-for fp in glob.glob("**/build.gradle*", recursive=True):
-    try:
-        t=open(fp,encoding="utf-8").read()
-        nt=t.replace("com.wireguard.android.debug","com.abood.vbn").replace("com.wireguard.android","com.abood.vbn").replace(".debug","")
-        if nt!=t:
-            open(fp,"w",encoding="utf-8").write(nt)
-            print("Updated:", fp)
-    except Exception:
-        pass
-'
+          python3 -c 'import glob; [open(f,"w",encoding="utf-8").write(open(f,encoding="utf-8").read().replace("com.wireguard.android.debug","com.abood.vbn").replace("com.wireguard.android","com.abood.vbn").replace(".debug","")) for f in glob.glob("**/build.gradle*",recursive=True)]'
           APK_PATH=$(find . -path "*/build/outputs/apk/*/*.apk" | head -n 1)
           cp "$APK_PATH" ./abood-vbn.apk
           APK_PATH=./abood-vbn.apk
