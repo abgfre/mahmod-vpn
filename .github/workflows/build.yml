@@ -160,6 +160,15 @@ jobs:
                       ns=re.sub(r"(<string\s+name=[\"\x27]app_name[\"\x27][^>]*>)[^<]*(</string>)",r"\g<1>ABOOD VBN\g<2>",ns)
                       if ns!=s: open(fp,"w",encoding="utf-8").write(ns); print("Renamed in:",fp)
           FINALEOF
+      - name: Sign APK for HyperOS
+        run: |
+          APK_PATH=$(find . -path "*/build/outputs/apk/*/*.apk" | head -n 1)
+          echo "Found APK: $APK_PATH"
+          keytool -genkeypair -v -keystore /tmp/abood.jks -keyalg RSA -keysize 2048 -validity 10000 -alias abood -storepass 123456 -keypass 123456 -dname "CN=ABOOD VBN,OU=Dev,O=ABOOD,L=City,ST=State,C=US"
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          $BUILD_TOOLS/zipalign -p -f 4 "$APK_PATH" /tmp/aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks /tmp/abood.jks --ks-key-alias abood --ks-pass pass:123456 --key-pass pass:123456 --out "$APK_PATH" /tmp/aligned.apk
+          $BUILD_TOOLS/apksigner verify "$APK_PATH"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
