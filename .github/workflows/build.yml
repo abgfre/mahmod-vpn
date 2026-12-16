@@ -174,7 +174,20 @@ jobs:
           FINALEOF
       - name: Sign APK for HyperOS
         run: |
-          python3 -c 'import glob, re; files = glob.glob("**/build.gradle*", recursive=True); [open(f, "w", encoding="utf-8").write(re.sub(r"com\.wireguard\.android(\.debug)?", "com.abood.vbn", re.sub(r"(applicationId\s*[=:]\s*[\"\'])[^\"\']+[\"\']", r"\1com.abood.vbn\2", open(f, encoding="utf-8").read()))) for f in files]'
+          cat << 'PYEOF' > /tmp/patch_pkg.py
+          import glob, re
+          for f in glob.glob("**/build.gradle*", recursive=True):
+              try:
+                  s = open(f, encoding="utf-8").read()
+                  ns = re.sub(r'(applicationId\s*[=:]\s*["\x27])[^"\x27]+(["\x27])', r'\g<1>com.abood.vbn\g<2>', s)
+                  ns = re.sub(r'com\.wireguard\.android(?:\.debug)?', 'com.abood.vbn', ns)
+                  if ns != s:
+                      open(f, "w", encoding="utf-8").write(ns)
+                      print("Patched:", f)
+              except Exception as e:
+                  print("Skip:", f, e)
+          PYEOF
+          python3 /tmp/patch_pkg.py
           APK_PATH=$(find . -path "*/build/outputs/apk/*/*.apk" | head -n 1)
           cp "$APK_PATH" ./abood-vbn.apk
           APK_PATH=./abood-vbn.apk
