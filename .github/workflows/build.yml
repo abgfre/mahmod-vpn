@@ -53,13 +53,14 @@ jobs:
           for r,_,fs in os.walk(ws):
               if "/.git" in r.replace("\\","/"): continue
               for f in fs:
-                  if f in ("strings.xml","AndroidManifest.xml"):
+                  if f.endswith(".xml") and ("strings" in f or f=="AndroidManifest.xml"):
                       fp=os.path.join(r,f)
-                      try: txt=open(fp,encoding="utf-8").read()
+                      try: s=open(fp,encoding="utf-8").read()
                       except Exception: continue
-                      ntxt=txt.replace("Mahmod VPN","ABOOD VBN")
-                      ntxt=re.sub(r"(<string\s+name=[\"\x27]app_name[\"\x27][^>]*>)[^<]*(</string>)",r"\g<1>ABOOD VBN\g<2>",ntxt)
-                      if ntxt!=txt: open(fp,"w",encoding="utf-8").write(ntxt); print("Updated:",fp)
+                      ns=s.replace("Mahmod VPN","ABOOD VBN")
+                      ns=re.sub(r"(<string\s+name=[\"\x27][^\"\x27]*name[^\"\x27]*[\"\x27][^>]*>)[^<]*(</string>)",r"\g<1>ABOOD VBN\g<2>",ns)
+                      ns=re.sub(r"(android:label=[\"\x27])[^\"\x27]+([\"\x27])",r"\g<1>ABOOD VBN\g<2>",ns)
+                      if ns!=s: open(fp,"w",encoding="utf-8").write(ns); print("Updated label/name in:",fp)
           NAMEEOF
       - name: Set custom app icon
         run: |
