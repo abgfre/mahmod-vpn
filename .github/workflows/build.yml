@@ -32,6 +32,8 @@ jobs:
           java-version: "17"
 
       - name: Configure SDK and normalize custom icon
+        env:
+          ANDROID_NDK_HOME: /nonexistent
         run: |
           echo "sdk.dir=/usr/local/lib/android/sdk" > wireguard/local.properties
           python3 -c '
@@ -46,6 +48,8 @@ jobs:
           '
 
       - name: Set custom app name
+        env:
+          ANDROID_NDK_HOME: /nonexistent
         run: |
           python3 - << "NAMEEOF"
           import os, re
@@ -63,6 +67,8 @@ jobs:
                       if ns!=s: open(fp,"w",encoding="utf-8").write(ns); print("Updated label/name in:",fp)
           NAMEEOF
       - name: Set custom app icon
+        env:
+          ANDROID_NDK_HOME: /nonexistent
         run: |
           cat << 'PYEOF' > "$HOME/apply_icon.py"
           import os, shutil
@@ -115,11 +121,15 @@ jobs:
 
       - name: Build Debug APK
         working-directory: wireguard
+        env:
+          ANDROID_NDK_HOME: /nonexistent
         run: |
           chmod +x ./gradlew
-          ./gradlew :ui:assembleRelease --stacktrace --no-daemon
+          ./gradlew :ui:assembleRelease -x externalNativeBuildDebug -x externalNativeBuildRelease -x mergeDebugNativeLibs -x mergeReleaseNativeLibs --stacktrace --no-daemon
 
       - name: Set unique applicationId
+        env:
+          ANDROID_NDK_HOME: /nonexistent
         run: |
           python3 - << 'PYEOF'
           import os, re
@@ -146,6 +156,8 @@ jobs:
           PYEOF
 
       - name: Force ABOOD VBN final name
+        env:
+          ANDROID_NDK_HOME: /nonexistent
         run: |
           python3 - << "FINALEOF"
           import os, re
@@ -161,6 +173,8 @@ jobs:
                       if ns!=s: open(fp,"w",encoding="utf-8").write(ns); print("Renamed in:",fp)
           FINALEOF
       - name: Sign APK for HyperOS
+        env:
+          ANDROID_NDK_HOME: /nonexistent
         run: |
           APK_PATH=$(find . -path "*/build/outputs/apk/*/*.apk" | head -n 1)
           cp "$APK_PATH" ./abood-vbn.apk
