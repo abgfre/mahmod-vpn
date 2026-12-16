@@ -57,7 +57,7 @@ jobs:
                       fp=os.path.join(r,f)
                       try: s=open(fp,encoding="utf-8").read()
                       except Exception: continue
-                      ns=s.replace("Mahmod VPN","ABOOD VBN")
+                      ns=s.replace("ABOOD VBN","ABOOD VBN")
                       ns=re.sub(r"(<string\s+name=[\"\x27][^\"\x27]*name[^\"\x27]*[\"\x27][^>]*>)[^<]*(</string>)",r"\g<1>ABOOD VBN\g<2>",ns)
                       ns=re.sub(r"(android:label=[\"\x27])[^\"\x27]+([\"\x27])",r"\g<1>ABOOD VBN\g<2>",ns)
                       if ns!=s: open(fp,"w",encoding="utf-8").write(ns); print("Updated label/name in:",fp)
@@ -145,6 +145,21 @@ jobs:
                           print("Patched Gradle:", fp)
           PYEOF
 
+      - name: Force ABOOD VBN final name
+        run: |
+          python3 - << "FINALEOF"
+          import os, re
+          for r,_,fs in os.walk("."):
+              if "/.git" in r.replace("\\","/"): continue
+              for f in fs:
+                  if f.endswith((".xml",".gradle",".kts",".kt",".java")):
+                      fp=os.path.join(r,f)
+                      try: s=open(fp,encoding="utf-8").read()
+                      except Exception: continue
+                      ns=s.replace("Mahmod VPN","ABOOD VBN")
+                      ns=re.sub(r"(<string\s+name=[\"\x27]app_name[\"\x27][^>]*>)[^<]*(</string>)",r"\g<1>ABOOD VBN\g<2>",ns)
+                      if ns!=s: open(fp,"w",encoding="utf-8").write(ns); print("Renamed in:",fp)
+          FINALEOF
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
