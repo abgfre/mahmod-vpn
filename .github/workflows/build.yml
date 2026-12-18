@@ -131,7 +131,7 @@ jobs:
           PREPY
           python3 /tmp/patch_before_gradle.py
           chmod +x ./gradlew
-          ./gradlew :ui:assembleRelease -x externalNativeBuildDebug -x externalNativeBuildRelease -x mergeDebugNativeLibs -x mergeReleaseNativeLibs --stacktrace --no-daemon
+          ./gradlew :ui:assembleRelease --stacktrace --no-daemon
 
       - name: Set unique applicationId
         run: |
