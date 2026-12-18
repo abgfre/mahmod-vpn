@@ -33,7 +33,6 @@ jobs:
 
       - name: Configure SDK and normalize custom icon
         env:
-          ANDROID_NDK_HOME: /nonexistent
         run: |
           echo "sdk.dir=/usr/local/lib/android/sdk" > wireguard/local.properties
           python3 -c '
@@ -49,7 +48,6 @@ jobs:
 
       - name: Set custom app name
         env:
-          ANDROID_NDK_HOME: /nonexistent
         run: |
           python3 - << "NAMEEOF"
           import os, re
@@ -68,7 +66,6 @@ jobs:
           NAMEEOF
       - name: Set custom app icon
         env:
-          ANDROID_NDK_HOME: /nonexistent
         run: |
           cat << 'PYEOF' > "$HOME/apply_icon.py"
           import os, shutil
@@ -122,7 +119,6 @@ jobs:
       - name: Build Debug APK
         working-directory: wireguard
         env:
-          ANDROID_NDK_HOME: /nonexistent
         run: |
           cat << 'PREPY' > /tmp/patch_before_gradle.py
           import glob, re
@@ -143,7 +139,6 @@ jobs:
 
       - name: Set unique applicationId
         env:
-          ANDROID_NDK_HOME: /nonexistent
         run: |
           python3 - << 'PYEOF'
           import os, re
@@ -171,7 +166,6 @@ jobs:
 
       - name: Force ABOOD VBN final name
         env:
-          ANDROID_NDK_HOME: /nonexistent
         run: |
           python3 - << "FINALEOF"
           import os, re
